@@ -76,11 +76,13 @@ async function deriveBits(
 }
 
 /**
- * Iteration count used for *new* hashes (OWASP 2023 guidance for PBKDF2-SHA256
- * is 600k; 210k keeps the Worker CPU budget sane while still being ~2x the old
- * value). Existing hashes keep working and are upgraded on the next login.
+ * Iteration count used for *new* hashes. Cloudflare Workers' Web Crypto caps
+ * PBKDF2 at 100_000 iterations ("iteration counts above 100000 are not
+ * supported"), so this is the platform maximum — going higher makes every
+ * hashPassword call throw NotSupportedError (password change returns 500).
+ * Keep in sync with scripts/hash-password.mjs and seed/seed.sql.
  */
-export const PBKDF2_ITERATIONS = 210_000;
+export const PBKDF2_ITERATIONS = 100_000;
 
 export async function hashPassword(
   password: string,
