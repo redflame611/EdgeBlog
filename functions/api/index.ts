@@ -55,7 +55,10 @@ api.onError((err, c) => {
       { hint: 'database-not-initialized' },
     );
   }
-  console.error('[api] unhandled error', err);
+  console.error(
+    '[api] unhandled error',
+    err instanceof Error ? `${err.name}: ${err.message}\n${err.stack ?? ''}` : String(err),
+  );
   return fail(c, 'INTERNAL', '服务器内部错误', 500);
 });
 
