@@ -17,6 +17,9 @@ import { fileURLToPath } from 'node:url';
 
 const DATABASE = process.env.D1_BINDING || 'DB';
 const TAG = '[db-bootstrap]';
+// 与 wrangler 一致：CLOUDFLARE_ENV 选择环境（如 production），让自举查询
+// 命中 env.<name> 里声明的 D1，而不是顶层（可能是上游作者的）ID。
+const ENV_ARGS = process.env.CLOUDFLARE_ENV ? ['--env', process.env.CLOUDFLARE_ENV] : [];
 
 // 直接跑 node_modules 里的 wrangler 入口：Windows 下 spawn 一个 .cmd 在
 // Node 18.20+/20.12+ 会抛 EINVAL，用 node 执行 JS 入口在各平台都稳。
@@ -37,7 +40,7 @@ function wrangler(args) {
 
 /** 查询远程 D1，返回第一行结果对象；没有行时返回 null。 */
 function query(sql) {
-  const out = wrangler(['d1', 'execute', DATABASE, '--remote', '--json', '--command', sql]);
+  const out = wrangler(['d1', 'execute', DATABASE, ...ENV_ARGS, '--remote', '--json', '--command', sql]);
   // wrangler 会在 JSON 前后打印日志，截取最外层的数组再解析。
   const start = out.indexOf('[');
   const end = out.lastIndexOf(']');
@@ -62,7 +65,7 @@ if (hasUsers) {
 }
 
 console.log(`${TAG} 检测到空数据库，执行 db/init.sql …`);
-execFileSync(process.execPath, [WRANGLER_BIN, 'd1', 'execute', DATABASE, '--remote', '--file=./db/init.sql'], {
+execFileSync(process.execPath, [WRANGLER_BIN, 'd1', 'execute', DATABASE, ...ENV_ARGS, '--remote', '--file=./db/init.sql'], {
   stdio: 'inherit',
 });
 
@@ -70,7 +73,7 @@ execFileSync(process.execPath, [WRANGLER_BIN, 'd1', 'execute', DATABASE, '--remo
 const seeded = query('SELECT count(*) AS n FROM settings;');
 if (!seeded || Number(seeded.n) === 0) {
   console.log(`${TAG} 建表完成但缺少默认配置，补写 seed/seed.sql …`);
-  execFileSync(process.execPath, [WRANGLER_BIN, 'd1', 'execute', DATABASE, '--remote', '--file=./seed/seed.sql'], {
+  execFileSync(process.execPath, [WRANGLER_BIN, 'd1', 'execute', DATABASE, ...ENV_ARGS, '--remote', '--file=./seed/seed.sql'], {
     stdio: 'inherit',
   });
 }
