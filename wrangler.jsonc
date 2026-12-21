@@ -92,5 +92,44 @@
     // "AI_GATEWAY_ID": "default",
     // "SEARCH_PROVIDER": "exa",
     // "SEARCH_BYOK_ALIAS": "default"
+  },
+
+  // ===== 本账号的生产环境（fork 部署专用，勿删）=====
+  // 上游只维护顶层配置；同步 fork 覆盖顶层 ID 不影响这里。
+  // Workers Builds 的部署命令用 `npm run deploy:prod`（CLOUDFLARE_ENV=production），
+  // db-bootstrap 与 wrangler deploy 都会读取本块。
+  // "name" 必须保持 edge-blog：环境默认会部署成 edge-blog-production（新 Worker）。
+  // bindings / vars / secrets 不继承顶层，须在此完整声明；
+  // JWT_SECRET 需单独执行 `wrangler secret put JWT_SECRET --env production`。
+  "env": {
+    "production": {
+      "name": "edge-blog",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "edge-blog",
+          "database_id": "975cd4b2-eda6-49b6-b133-0780da9451fa"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "MEDIA",
+          "bucket_name": "edge-blog-media"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "CACHE",
+          "id": "442e8599e1b747209473486881b72868"
+        }
+      ],
+      "ai": {
+        "binding": "AI"
+      },
+      "vars": {
+        "ENVIRONMENT": "production",
+        "SESSION_COOKIE": "eb_session"
+      }
+    }
   }
 }
