@@ -28,6 +28,7 @@
     "test:watch": "vitest",
     "dev:worker": "npm run build:only && wrangler dev --port 8788",
     "deploy": "npm run build && node ./scripts/db-bootstrap.mjs && wrangler deploy",
+    "deploy:prod": "npm run build && node ./scripts/db-bootstrap.mjs && wrangler deploy --env production",
     "db:bootstrap": "node ./scripts/db-bootstrap.mjs",
     "db:bundle": "node ./scripts/build-sql-bundle.mjs",
     "db:init": "wrangler d1 execute DB --remote --file=./db/init.sql",
